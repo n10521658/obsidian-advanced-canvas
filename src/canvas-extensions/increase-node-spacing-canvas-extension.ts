@@ -23,8 +23,9 @@ import CanvasExtension from "./canvas-extension"
  * by it even when they are also selected themselves.
  */
 
-const SPACING_AMOUNTS = [20, 40, 80, 160, 320] as const
-type SpacingAmount = typeof SPACING_AMOUNTS[number]
+const POSITIVE_SPACING_AMOUNTS = [20, 40, 80, 160, 320] as const
+const NEGATIVE_SPACING_AMOUNTS = [-20, -40, -80, -160, -320] as const
+type SpacingAmount = typeof POSITIVE_SPACING_AMOUNTS[number] | typeof NEGATIVE_SPACING_AMOUNTS[number]
 type SpacingAxis = 'horizontal' | 'vertical' | 'both'
 
 interface SpacingUnit {
@@ -94,7 +95,14 @@ export default class IncreaseNodeSpacingCanvasExtension extends CanvasExtension 
             .setIcon(option.icon)
 
           const amountMenu = directionItem.setSubmenu()
-          for (const amount of SPACING_AMOUNTS) {
+          for (const amount of POSITIVE_SPACING_AMOUNTS) {
+            amountMenu.addItem(amountItem => {
+              amountItem.setTitle(`${amount} px`)
+              amountItem.onClick(() => this.increaseSpacing(canvas, units, option.axis, amount))
+            })
+          }
+          amountMenu.addSeparator()
+          for (const amount of NEGATIVE_SPACING_AMOUNTS) {
             amountMenu.addItem(amountItem => {
               amountItem.setTitle(`${amount} px`)
               amountItem.onClick(() => this.increaseSpacing(canvas, units, option.axis, amount))

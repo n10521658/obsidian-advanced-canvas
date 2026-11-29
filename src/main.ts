@@ -65,6 +65,7 @@ import HideNodeContentsCanvasExtension from './canvas-extensions/hide-node-conte
 import TextWrapAroundCanvasExtension from './canvas-extensions/text-wrap-around-canvas-extension' // Added by an LLM agent
 import PresentationFilterCanvasExtension from './canvas-extensions/presentation-filter-canvas-extension' // Added by an LLM agent
 import IncreaseNodeSpacingCanvasExtension from './canvas-extensions/increase-node-spacing-canvas-extension' // Added by an LLM agent
+import OptimizeConnectionsCanvasExtension from './canvas-extensions/optimize-connections-canvas-extension' // Added by an LLM agent
 import ResizeNodesCanvasExtension from './canvas-extensions/resize-nodes-canvas-extension' // Added by an LLM agent
 
 // Advanced Styles
@@ -159,6 +160,7 @@ const CANVAS_EXTENSIONS: typeof CanvasExtension[] = [
   TextWrapAroundCanvasExtension, // Added by an LLM agent
   PresentationFilterCanvasExtension, // Added by an LLM agent
   IncreaseNodeSpacingCanvasExtension, // Added by an LLM agent
+  OptimizeConnectionsCanvasExtension, // Added by an LLM agent
   ResizeNodesCanvasExtension // Added by an LLM agent
 ]
 

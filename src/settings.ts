@@ -76,6 +76,9 @@ export interface AdvancedCanvasPluginSettingsValues {
   hideNodeContentsFeatureEnabled: boolean // Added by an LLM agent
   textWrapAroundFeatureEnabled: boolean // Added by an LLM agent
   increaseNodeSpacingFeatureEnabled: boolean // Added by an LLM agent
+  optimizeConnectionsFeatureEnabled: boolean // Added by an LLM agent
+  optimizeConnectionsHorizontalFlow: 'any' | 'left-to-right' | 'right-to-left' // Added by an LLM agent
+  optimizeConnectionsVerticalFlow: 'any' | 'top-to-bottom' | 'bottom-to-top' // Added by an LLM agent
   resizeNodesFeatureEnabled: boolean // Added by an LLM agent
 
   commandsFeatureEnabled: boolean
@@ -211,6 +214,9 @@ export const DEFAULT_SETTINGS_VALUES: AdvancedCanvasPluginSettingsValues = {
   hideNodeContentsFeatureEnabled: true, // Added by an LLM agent
   textWrapAroundFeatureEnabled: true, // Added by an LLM agent
   increaseNodeSpacingFeatureEnabled: true, // Added by an LLM agent
+  optimizeConnectionsFeatureEnabled: true, // Added by an LLM agent
+  optimizeConnectionsHorizontalFlow: 'any', // Added by an LLM agent
+  optimizeConnectionsVerticalFlow: 'any', // Added by an LLM agent
   resizeNodesFeatureEnabled: true, // Added by an LLM agent
 
   commandsFeatureEnabled: true,
@@ -829,8 +835,34 @@ export const SETTINGS = {
   },
   increaseNodeSpacingFeatureEnabled: { // Added by an LLM agent
     label: 'Increase node spacing',
-    description: 'Adds an "Increase spacing" submenu to the selection context menu (right click) that spreads the selected nodes apart by 20, 40, 80, 160 or 320 px - horizontally, vertically or both. Selected groups move together with all nodes inside them, so a group and its children count as a single node.',
+    description: 'Adds an "Increase spacing" submenu to the selection context menu (right click) that adjusts spacing between selected nodes by ±20, ±40, ±80, ±160 or ±320 px - horizontally, vertically or both. Selected groups move together with all nodes inside them, so a group and its children count as a single node.',
     children: { }
+  },
+  optimizeConnectionsFeatureEnabled: { // Added by an LLM agent
+    label: 'Optimize connections',
+    description: 'Adds "Optimize connections" commands and a selection context menu submenu (shortest path / preserve axes) that moves edge endpoints to the closest sides of the selected nodes (or all nodes when nothing is selected).',
+    children: {
+      optimizeConnectionsHorizontalFlow: {
+        label: 'Horizontal edge flow',
+        description: 'Control which horizontal sides incoming and outgoing edges may use when optimizing connections.',
+        type: 'dropdown',
+        options: {
+          'any': 'Any (left & right)',
+          'left-to-right': 'Left → Right (incoming left, outgoing right)',
+          'right-to-left': 'Right → Left (incoming right, outgoing left)'
+        }
+      } as DropdownSetting,
+      optimizeConnectionsVerticalFlow: {
+        label: 'Vertical edge flow',
+        description: 'Control which vertical sides incoming and outgoing edges may use when optimizing connections.',
+        type: 'dropdown',
+        options: {
+          'any': 'Any (top & bottom)',
+          'top-to-bottom': 'Top → Bottom (incoming top, outgoing bottom)',
+          'bottom-to-top': 'Bottom → Top (incoming bottom, outgoing top)'
+        }
+      } as DropdownSetting
+    }
   },
   resizeNodesFeatureEnabled: { // Added by an LLM agent
     label: 'Resize selected nodes',
@@ -951,7 +983,7 @@ export const SETTINGS = {
   },
   canvasFilterFeatureEnabled: { // Added by an LLM agent
     label: 'Canvas filter',
-    description: 'Adds commands to temporarily hide the nodes and edges that don\'t match a filter (color, tag or connection to the selection). The filter is purely visual - nothing gets written to the canvas file.',
+    description: 'Adds commands to temporarily hide the nodes and edges that don\'t match a filter (color, border type, tag or connection to the selection). The filter is purely visual - nothing gets written to the canvas file.',
     children: { }
   },
 } as const satisfies {
