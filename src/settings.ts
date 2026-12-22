@@ -80,6 +80,7 @@ export interface AdvancedCanvasPluginSettingsValues {
   optimizeConnectionsHorizontalFlow: 'any' | 'left-to-right' | 'right-to-left' // Added by an LLM agent
   optimizeConnectionsVerticalFlow: 'any' | 'top-to-bottom' | 'bottom-to-top' // Added by an LLM agent
   resizeNodesFeatureEnabled: boolean // Added by an LLM agent
+  colorEdgesFromNodeFeatureEnabled: boolean // Added by an LLM agent
 
   commandsFeatureEnabled: boolean
   zoomToClonedNode: boolean
@@ -218,6 +219,7 @@ export const DEFAULT_SETTINGS_VALUES: AdvancedCanvasPluginSettingsValues = {
   optimizeConnectionsHorizontalFlow: 'any', // Added by an LLM agent
   optimizeConnectionsVerticalFlow: 'any', // Added by an LLM agent
   resizeNodesFeatureEnabled: true, // Added by an LLM agent
+  colorEdgesFromNodeFeatureEnabled: true, // Added by an LLM agent
 
   commandsFeatureEnabled: true,
   zoomToClonedNode: true,
@@ -867,6 +869,11 @@ export const SETTINGS = {
   resizeNodesFeatureEnabled: { // Added by an LLM agent
     label: 'Resize selected nodes',
     description: 'Adds a "Resize nodes…" item to the selection context menu (right click) that opens a width and height dialog and applies the entered size to every selected node. Group nodes are not resized.',
+    children: { }
+  },
+  colorEdgesFromNodeFeatureEnabled: { // Added by an LLM agent
+    label: 'Color edges to match node',
+    description: 'Adds commands and a node/selection context menu submenu to change the color of all incoming or outgoing edges of the selected nodes to match each node\'s own color.',
     children: { }
   },
   variableBreakpointFeatureEnabled: {

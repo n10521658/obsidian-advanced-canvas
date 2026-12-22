@@ -67,6 +67,7 @@ import PresentationFilterCanvasExtension from './canvas-extensions/presentation-
 import IncreaseNodeSpacingCanvasExtension from './canvas-extensions/increase-node-spacing-canvas-extension' // Added by an LLM agent
 import OptimizeConnectionsCanvasExtension from './canvas-extensions/optimize-connections-canvas-extension' // Added by an LLM agent
 import ResizeNodesCanvasExtension from './canvas-extensions/resize-nodes-canvas-extension' // Added by an LLM agent
+import ColorEdgesFromNodeCanvasExtension from './canvas-extensions/color-edges-from-node-canvas-extension' // Added by an LLM agent
 
 // Advanced Styles
 import NodeStylesExtension from './canvas-extensions/advanced-styles/node-styles'
@@ -161,7 +162,8 @@ const CANVAS_EXTENSIONS: typeof CanvasExtension[] = [
   PresentationFilterCanvasExtension, // Added by an LLM agent
   IncreaseNodeSpacingCanvasExtension, // Added by an LLM agent
   OptimizeConnectionsCanvasExtension, // Added by an LLM agent
-  ResizeNodesCanvasExtension // Added by an LLM agent
+  ResizeNodesCanvasExtension, // Added by an LLM agent
+  ColorEdgesFromNodeCanvasExtension // Added by an LLM agent
 ]
 
 export default class AdvancedCanvasPlugin extends Plugin {

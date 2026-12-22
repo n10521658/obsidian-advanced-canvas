@@ -181,6 +181,7 @@ export interface CanvasEdgeLabelElement {
 
 export interface CanvasEdge extends CanvasElement {
   label: string
+  color: string // Added by an LLM agent
 
   from: CanvasEdgeEnd
   /** Unset while the `from` end has no arrow head */
