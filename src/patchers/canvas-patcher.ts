@@ -616,6 +616,13 @@ export default class CanvasPatcher extends Patcher {
         that.plugin.app.workspace.trigger('advanced-canvas:edge-path-updated', this.canvas, this)
         return result
       }),
+      // Added by an LLM agent: editLabel() creates labelElement without calling edge.render()
+      editLabel: Patcher.OverrideExisting(next => function (): void {
+        const hadLabel = !!this.labelElement
+        next.call(this)
+        if (!hadLabel && this.labelElement)
+          that.plugin.app.workspace.trigger('advanced-canvas:edge-label-created', this.canvas, this)
+      }),
       getCenter: Patcher.OverrideExisting(next => function (...args: any): Position {
         const result = next.call(this, ...args)
         that.plugin.app.workspace.trigger('advanced-canvas:edge-center-requested', this.canvas, this, result)

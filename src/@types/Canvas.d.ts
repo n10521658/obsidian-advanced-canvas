@@ -220,6 +220,7 @@ export interface CanvasEdge extends CanvasElement {
   getCenter(): Position
   render(): void
   updatePath(): void
+  editLabel(): void // Added by an LLM agent
   onConnectionPointerdown(e: PointerEvent): void
 
   update(from: CanvasEdgeEnd, to: CanvasEdgeEnd): void

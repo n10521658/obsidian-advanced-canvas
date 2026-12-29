@@ -35,6 +35,7 @@ import NoteLabelVisibilityCanvasExtension from './canvas-extensions/note-label-v
 import DefaultStyleSizesCanvasExtension from './canvas-extensions/default-style-sizes-canvas-extension' // Added by an LLM agent
 import NodeOutlineCanvasExtension from './canvas-extensions/node-outline-canvas-extension' // Added by an LLM agent
 import EdgeOutlineCanvasExtension from './canvas-extensions/edge-outline-canvas-extension' // Added by an LLM agent
+import EdgeLabelOutlineCanvasExtension from './canvas-extensions/edge-label-outline-canvas-extension' // Added by an LLM agent
 import NodeTemplatesCanvasExtension from './canvas-extensions/node-templates-canvas-extension'
 import PresentationCanvasExtension from './canvas-extensions/presentation-canvas-extension'
 import ZOrderingCanvasExtension from './canvas-extensions/z-ordering-canvas-extension'
@@ -137,6 +138,7 @@ const CANVAS_EXTENSIONS: typeof CanvasExtension[] = [
   DefaultStyleSizesCanvasExtension, // Added by an LLM agent
   NodeOutlineCanvasExtension, // Added by an LLM agent
   EdgeOutlineCanvasExtension, // Added by an LLM agent
+  EdgeLabelOutlineCanvasExtension, // Added by an LLM agent
   NodeTemplatesCanvasExtension,
   VariableBreakpointCanvasExtension,
   EdgeHighlightCanvasExtension,

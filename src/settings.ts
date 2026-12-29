@@ -41,6 +41,7 @@ export interface AdvancedCanvasPluginSettingsValues {
   edgeOutlineBlack: boolean // Added by an LLM agent
   edgeOutlineWhite: boolean // Added by an LLM agent
   edgeOutlineWidth: number // Added by an LLM agent - width in px of each outline ring
+  edgeLabelOutline: boolean // Added by an LLM agent
 
   canvasMetadataCompatibilityEnabled: boolean
   enableSingleNodeLinks: boolean
@@ -180,6 +181,7 @@ export const DEFAULT_SETTINGS_VALUES: AdvancedCanvasPluginSettingsValues = {
   edgeOutlineBlack: false, // Added by an LLM agent
   edgeOutlineWhite: false, // Added by an LLM agent
   edgeOutlineWidth: 2, // Added by an LLM agent
+  edgeLabelOutline: true, // Added by an LLM agent
 
   canvasMetadataCompatibilityEnabled: true,
   enableSingleNodeLinks: true,
@@ -490,6 +492,11 @@ export const SETTINGS = {
         description: 'The width of each edge outline ring, in pixels. Adds onto the edge\'s own width, including the edge width style.',
         type: 'number',
         parse: (value: string) => Math.max(1, parseInt(value) || 1)
+      },
+      edgeLabelOutline: { // Added by an LLM agent
+        label: 'Edge label outline',
+        description: 'When enabled, edge labels get a 1px outline matching the edge\'s color and border style (solid, dotted, short dashed, long dashed, or invisible).',
+        type: 'boolean'
       },
     }
   },

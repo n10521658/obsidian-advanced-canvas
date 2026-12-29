@@ -1,0 +1,63 @@
+/* Added by an LLM agent
+   1px outline around edge labels matching the edge's color and border style
+   (solid / dotted / short-dashed / long-dashed / invisible).
+
+   Rendered as an SVG <rect> overlay sibling inside .canvas-path-label-wrapper (maintained by
+   edge-label-outline-canvas-extension.ts) rather than a CSS border, because CSS border-style
+   cannot distinguish short-dashed from long-dashed. The overlay shares the wrapper's
+   fit-content size and translates by (-50%, -50%) to match .canvas-path-label exactly without
+   altering the label's box dimensions or getting wiped when textareaEl's content is replaced
+   (e.g. by plain-text updates or rendered markdown). */
+
+.canvas-wrapper[data-edge-label-outline='true'] {
+  .canvas-path-label-wrapper > svg.ac-edge-label-outline {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    overflow: visible;
+
+    > rect {
+      x: 0;
+      y: 0;
+      width: 100%;
+      height: 100%;
+      rx: var(--radius-s);
+      ry: var(--radius-s);
+      fill: none;
+      stroke: var(--canvas-color);
+      stroke-width: calc(1px * var(--zoom-multiplier));
+    }
+  }
+
+  /* Older Obsidian builds expose --canvas-color as an r, g, b triplet - see node-styles.scss */
+  &[data-canvas-color-format='triplet'] .canvas-path-label-wrapper > svg.ac-edge-label-outline > rect {
+    stroke: rgb(var(--canvas-color));
+  }
+
+  /* Match the edge dash patterns from styles/edge-styles.scss */
+  .canvas-path-label-wrapper[data-path='dotted'] > svg.ac-edge-label-outline > rect {
+    stroke-dasharray: calc(3px * var(--zoom-multiplier));
+  }
+
+  .canvas-path-label-wrapper[data-path='short-dashed'] > svg.ac-edge-label-outline > rect {
+    stroke-dasharray: 9px;
+  }
+
+  .canvas-path-label-wrapper[data-path='long-dashed'] > svg.ac-edge-label-outline > rect {
+    stroke-dasharray: 18px;
+  }
+
+  /* Hide the outline for invisible edges (the label text itself stays visible, matching edge-styles.scss) */
+  .canvas-path-label-wrapper[data-path='invisible'] > svg.ac-edge-label-outline {
+    opacity: 0;
+  }
+
+  /* Hide while editing so it doesn't sit inside Obsidian's native 3px editing ring */
+  .canvas-path-label.is-editing ~ svg.ac-edge-label-outline {
+    opacity: 0;
+  }
+}
