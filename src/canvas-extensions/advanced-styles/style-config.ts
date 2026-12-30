@@ -7,11 +7,34 @@ export interface StyleAttributeOption {
   value: string | null // The element with the null value is the default
 }
 
+// Added by an LLM agent: optional metadata turning a style attribute into a freeform number input
+export interface StyleAttributeNumberInput {
+  icon: string
+  defaultValue: number
+  min?: number
+  max?: number
+  step?: number
+}
+
+// Added by an LLM agent: normalizes a numeric style attribute input string (null when empty, invalid, or default)
+export function parseStyleAttributeNumber(raw: string, config: StyleAttributeNumberInput): string | null {
+  const trimmed = raw.trim()
+  if (trimmed === '') return null
+
+  let value = Number(trimmed)
+  if (!Number.isFinite(value)) return null
+  if (config.min !== undefined) value = Math.max(config.min, value)
+  if (config.max !== undefined) value = Math.min(config.max, value)
+
+  return value === config.defaultValue ? null : String(value)
+}
+
 export interface StyleAttribute {
   key: string
   label: string
   nodeTypes?: CanvasNodeType[]
   options: StyleAttributeOption[]
+  numberInput?: StyleAttributeNumberInput // Added by an LLM agent
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Extra properties have any type
@@ -452,35 +475,15 @@ export const BUILTIN_EDGE_STYLE_ATTRIBUTES = [
   {
     // Added by an LLM agent: consumed by the bezier curvature feature (bezier-curvature-canvas-extension.ts)
     // Only affects edges without a pathfinding method; the value scales the bezier control points
+    // (1 = 100% default, 2 = 200%, 0 = straight line, no upper limit)
     key: 'bezierCurvature',
     label: 'Bezier Curvature',
-    options: [
-      {
-        icon: 'spline',
-        label: 'Default (100%)',
-        value: null
-      },
-      {
-        icon: 'minus',
-        label: 'Subtle (150%)',
-        value: '1.5'
-      },
-      {
-        icon: 'corner-up-right',
-        label: 'Gentle (200%)',
-        value: '2'
-      },
-      {
-        icon: 'rainbow',
-        label: 'Strong (300%)',
-        value: '3'
-      },
-      {
-        icon: 'wind',
-        label: 'Extreme (500%)',
-        value: '5'
-      }
-    ]
+    options: [],
+    numberInput: {
+      icon: 'spline',
+      defaultValue: 1,
+      min: 0
+    }
   },
   {
     // Added by an LLM agent: consumed by the z-ordering feature (z-ordering-canvas-extension.ts)

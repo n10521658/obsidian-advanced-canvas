@@ -25,3 +25,12 @@
     stroke: var(--text-on-accent);
   }
 }
+
+/* Added by an LLM agent: numeric style attribute input in the canvas popup/style dropdown */
+.ac-style-number-input {
+  width: 72px;
+}
+
+.ac-style-number-submenu {
+  padding: var(--size-2-2);
+}

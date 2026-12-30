@@ -1,6 +1,6 @@
 import { setIcon, setTooltip } from "obsidian"
 import { BBox, Canvas, CanvasEdge, CanvasNode, Position, Size } from "src/@types/Canvas"
-import { StyleAttribute } from "src/canvas-extensions/advanced-styles/style-config"
+import { parseStyleAttributeNumber, StyleAttribute } from "src/canvas-extensions/advanced-styles/style-config"
 import AdvancedCanvasPlugin from "src/main"
 import BBoxHelper from "./bbox-helper"
 import { CanvasNodeData, Side } from "src/@types/AdvancedJsonCanvas"
@@ -199,8 +199,95 @@ export default class CanvasHelper {
     else this.addStyleAttributesDropdownMenu(canvas, styleAttributes, currentStyleAttributes, setStyleAttribute)
   }
 
+  // Added by an LLM agent: creates a native number input for numeric style attributes (e.g. bezierCurvature)
+  private static createStyleAttributeNumberInput(
+    parentEl: HTMLElement,
+    stylableAttribute: StyleAttribute,
+    currentStyleAttributes: { [key: string]: string | null },
+    setStyleAttribute: (attribute: StyleAttribute, value: string | null) => void,
+    onDone?: () => void
+  ): HTMLInputElement {
+    const config = stylableAttribute.numberInput!
+    const inputEl = parentEl.createEl('input', {
+      type: 'number',
+      cls: 'ac-style-number-input',
+      attr: {
+        'aria-label': stylableAttribute.label,
+        ...(config.min !== undefined ? { min: String(config.min) } : {}),
+        ...(config.max !== undefined ? { max: String(config.max) } : {}),
+        step: config.step !== undefined ? String(config.step) : 'any'
+      }
+    })
+    inputEl.value = currentStyleAttributes[stylableAttribute.key] ?? String(config.defaultValue)
+
+    const commit = () => {
+      const nextValue = parseStyleAttributeNumber(inputEl.value, config)
+      const previousValue = currentStyleAttributes[stylableAttribute.key] ?? null
+      inputEl.value = nextValue ?? String(config.defaultValue)
+      if (nextValue === previousValue) return
+      currentStyleAttributes[stylableAttribute.key] = nextValue
+      setStyleAttribute(stylableAttribute, nextValue)
+    }
+
+    inputEl.addEventListener('click', (e) => e.stopPropagation())
+    inputEl.addEventListener('pointerdown', (e) => e.stopPropagation())
+    inputEl.addEventListener('change', commit)
+    inputEl.addEventListener('keydown', (e) => {
+      e.stopPropagation()
+      if (e.key === 'Enter') {
+        e.preventDefault()
+        commit()
+        onDone?.()
+      } else if (e.key === 'Escape') {
+        e.preventDefault()
+        inputEl.value = currentStyleAttributes[stylableAttribute.key] ?? String(config.defaultValue)
+        onDone?.()
+      }
+    })
+
+    return inputEl
+  }
+
   static addStyleAttributesButtons(canvas: Canvas, stylableAttributes: StyleAttribute[], currentStyleAttributes: { [key: string]: string | null }, setStyleAttribute: (attribute: StyleAttribute, value: string | null) => void) {
     for (const stylableAttribute of stylableAttributes) {
+      // Added by an LLM agent: numeric style attributes open an inline number input submenu
+      if (stylableAttribute.numberInput) {
+        const optionId = `menu-option-${stylableAttribute.key}`
+        const submenuId = `${optionId}-submenu`
+        const menuOption = CanvasHelper.createPopupMenuOption({
+          id: optionId,
+          label: stylableAttribute.label,
+          icon: stylableAttribute.numberInput.icon,
+          callback: () => {
+            if (menuOption.classList.contains('is-active')) {
+              menuOption.classList.remove('is-active')
+              menuOption.parentElement?.querySelector(`#${submenuId}`)?.remove()
+              return
+            }
+
+            menuOption.classList.add('is-active')
+
+            const submenu = menuOption.parentElement?.createDiv()
+            if (!submenu) return
+            submenu.id = submenuId
+            submenu.classList.add('canvas-submenu')
+
+            const inputEl = this.createStyleAttributeNumberInput(
+              submenu,
+              stylableAttribute,
+              currentStyleAttributes,
+              setStyleAttribute,
+              () => menuOption.dispatchEvent(new Event('click'))
+            )
+            inputEl.focus()
+            inputEl.select()
+          }
+        })
+
+        CanvasHelper.addPopupMenuOption(canvas, menuOption)
+        continue
+      }
+
       const selectedStyle = stylableAttribute.options
         .find(option => currentStyleAttributes[stylableAttribute.key] === option.value) ??
         stylableAttribute.options.find(value => value.value === null)
@@ -296,12 +383,14 @@ export default class CanvasHelper {
         const iconElement = stylableAttributeElement.createDiv()
         iconElement.classList.add('menu-item-icon')
 
-        let selectedStyle = stylableAttribute.options
-          .find(option => currentStyleAttributes[stylableAttribute.key] === option.value) ??
-          stylableAttribute.options.find(value => value.value === null)
-        if (!selectedStyle) continue
+        let selectedStyle = stylableAttribute.numberInput
+          ? undefined
+          : (stylableAttribute.options
+            .find(option => currentStyleAttributes[stylableAttribute.key] === option.value) ??
+            stylableAttribute.options.find(value => value.value === null))
+        if (!stylableAttribute.numberInput && !selectedStyle) continue
 
-        setIcon(iconElement, selectedStyle.icon)
+        setIcon(iconElement, stylableAttribute.numberInput ? stylableAttribute.numberInput.icon : selectedStyle!.icon)
 
         // Add label
         const labelElement = stylableAttributeElement.createDiv()
@@ -346,6 +435,21 @@ export default class CanvasHelper {
           if (popupMenuElement.getBoundingClientRect().left + leftPosition < canvasWrapperCenterX)
             styleMenuDropdownSubmenuElement.style.left = `${leftPosition}px`
           else styleMenuDropdownSubmenuElement.style.right = `${rightPosition}px`
+
+          // Added by an LLM agent: numeric style attributes open a number input submenu
+          if (stylableAttribute.numberInput) {
+            styleMenuDropdownSubmenuElement.classList.add('ac-style-number-submenu')
+            const inputEl = this.createStyleAttributeNumberInput(
+              styleMenuDropdownSubmenuElement,
+              stylableAttribute,
+              currentStyleAttributes,
+              setStyleAttribute,
+              () => styleMenuDropdownSubmenuElement.remove()
+            )
+            inputEl.focus()
+            inputEl.select()
+            return
+          }
 
           // Add style options
           for (const styleOption of stylableAttribute.options) {

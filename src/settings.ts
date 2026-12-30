@@ -2,7 +2,7 @@ import { PluginSettingTab, Setting as SettingEl, TextComponent } from "obsidian"
 import { BooleanSetting, ButtonSetting, DimensionSetting, DropdownSetting, NumberSetting, Setting, SettingsHeading, StyleAttributesSetting, TextSetting } from "./@types/Settings"
 import { GET_EDGE_CSS_STYLES_MANAGER } from "./canvas-extensions/advanced-styles/edge-styles"
 import { GET_NODE_CSS_STYLES_MANAGER } from "./canvas-extensions/advanced-styles/node-styles"
-import { BUILTIN_EDGE_STYLE_ATTRIBUTES, BUILTIN_NODE_STYLE_ATTRIBUTES, StyleAttribute } from "./canvas-extensions/advanced-styles/style-config"
+import { BUILTIN_EDGE_STYLE_ATTRIBUTES, BUILTIN_NODE_STYLE_ATTRIBUTES, parseStyleAttributeNumber, StyleAttribute } from "./canvas-extensions/advanced-styles/style-config"
 import { NODE_BASED_FILTERS } from "./canvas-extensions/canvas-filter-canvas-extension" // Added by an LLM agent
 import { NodeTemplate } from "./canvas-extensions/node-templates-canvas-extension"
 import { VARIABLE_BREAKPOINT_CSS_VAR } from "./canvas-extensions/variable-breakpoint-canvas-extension"
@@ -1293,9 +1293,36 @@ export class AdvancedCanvasPluginSettingTab extends PluginSettingTab {
     summaryEl.textContent = setting.label
 
     for (const styleAttribute of setting.getParameters(this.settingsManager)) {
-      new SettingEl(nestedContainerEl)
+      const settingEl = new SettingEl(nestedContainerEl)
         .setName(styleAttribute.label)
-        .addDropdown(dropdown => dropdown
+
+      // Added by an LLM agent: numeric style attributes (e.g. bezierCurvature) use a number input instead of a dropdown
+      if (styleAttribute.numberInput) {
+        const config = styleAttribute.numberInput
+        settingEl.addText(text => {
+          text.inputEl.type = 'number'
+          if (config.min !== undefined) text.inputEl.min = String(config.min)
+          if (config.max !== undefined) text.inputEl.max = String(config.max)
+          text.inputEl.step = config.step !== undefined ? String(config.step) : 'any'
+
+          const current = (this.settingsManager.getSetting(settingId) as { [key: string]: string })[styleAttribute.key]
+          text.setValue(current ?? String(config.defaultValue))
+          text.onChange(async (value) => {
+            const newValue = this.settingsManager.getSetting(settingId) as { [key: string]: string }
+            const parsed = parseStyleAttributeNumber(value, config)
+
+            if (parsed === null) delete newValue[styleAttribute.key]
+            else newValue[styleAttribute.key] = parsed
+
+            await this.settingsManager.setSetting({
+              [settingId]: newValue
+            }, { debounceMs: 400 })
+          })
+        })
+        continue
+      }
+
+      settingEl.addDropdown(dropdown => dropdown
           .addOptions(Object.fromEntries(styleAttribute.options.map(option => [option.value, option.value === null ? `${option.label} (default)` : option.label])))
           .setValue((this.settingsManager.getSetting(settingId) as { [key: string]: string })[styleAttribute.key] ?? 'null')
           .onChange(async (value) => {

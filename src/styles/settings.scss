@@ -46,7 +46,8 @@
   }
 
   .setting-item > .setting-item-control {
-    input[type="text"] {
+    input[type="text"],
+    input[type="number"] { /* Added by an LLM agent */
       width: 75px;
     }
   }
